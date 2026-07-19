@@ -3,11 +3,24 @@ from pydantic import BaseModel
 
 app = FastAPI(
     title="Task API",
-    description="A simple CRUD API for managing tasks.",
-    version="1.0"
+    description="""
+A simple CRUD API built using FastAPI.
+
+Features:
+- Create Tasks
+- Read Tasks
+- Update Tasks
+- Delete Tasks
+
+Built for the FlyRank Backend AI Engineering Week 2 Assignment.
+""",
+    version="1.0.0",
 )
 
-# In-memory task list
+
+# -----------------------------
+# In-Memory Database
+# -----------------------------
 tasks = [
     {"id": 1, "title": "Learn FastAPI", "done": False},
     {"id": 2, "title": "Build CRUD API", "done": False},
@@ -15,47 +28,53 @@ tasks = [
 ]
 
 
-# Request model for creating a task
+# -----------------------------
+# Request Models
+# -----------------------------
 class TaskCreate(BaseModel):
     title: str
 
 
-# Request model for updating a task
 class TaskUpdate(BaseModel):
     title: str
     done: bool
 
 
-@app.get("/")
+# -----------------------------
+# Root Endpoint
+# -----------------------------
+@app.get("/", summary="API Information")
 def root():
     return {
         "name": "Task API",
-        "version": "1.0",
+        "version": "1.0.0",
         "endpoints": [
             "/health",
             "/tasks",
-            "/tasks/{task_id}"
-        ]
+            "/tasks/{task_id}",
+        ],
     }
 
 
-@app.get("/health")
+# -----------------------------
+# Health Check
+# -----------------------------
+@app.get("/health", summary="Health Check")
 def health():
     return {
         "status": "ok"
     }
 
 
-# ---------------- READ ---------------- #
-
-# Get all tasks
-@app.get("/tasks")
+# -----------------------------
+# READ
+# -----------------------------
+@app.get("/tasks", summary="Get All Tasks")
 def get_tasks():
     return tasks
 
 
-# Get one task
-@app.get("/tasks/{task_id}")
+@app.get("/tasks/{task_id}", summary="Get Task By ID")
 def get_task(task_id: int):
 
     for task in tasks:
@@ -68,9 +87,10 @@ def get_task(task_id: int):
     )
 
 
-# ---------------- CREATE ---------------- #
-
-@app.post("/tasks", status_code=201)
+# -----------------------------
+# CREATE
+# -----------------------------
+@app.post("/tasks", status_code=201, summary="Create New Task")
 def create_task(task: TaskCreate):
 
     if not task.title.strip():
@@ -82,7 +102,7 @@ def create_task(task: TaskCreate):
     new_task = {
         "id": len(tasks) + 1,
         "title": task.title,
-        "done": False
+        "done": False,
     }
 
     tasks.append(new_task)
@@ -90,9 +110,10 @@ def create_task(task: TaskCreate):
     return new_task
 
 
-# ---------------- UPDATE ---------------- #
-
-@app.put("/tasks/{task_id}")
+# -----------------------------
+# UPDATE
+# -----------------------------
+@app.put("/tasks/{task_id}", summary="Update Existing Task")
 def update_task(task_id: int, updated_task: TaskUpdate):
 
     if not updated_task.title.strip():
@@ -113,9 +134,10 @@ def update_task(task_id: int, updated_task: TaskUpdate):
     )
 
 
-# ---------------- DELETE ---------------- #
-
-@app.delete("/tasks/{task_id}", status_code=204)
+# -----------------------------
+# DELETE
+# -----------------------------
+@app.delete("/tasks/{task_id}", status_code=204, summary="Delete Task")
 def delete_task(task_id: int):
 
     for index, task in enumerate(tasks):
